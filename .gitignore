@@ -1,0 +1,44 @@
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Model weights
+*.pt
+*.onnx
+*.pth
+
+# Generated results
+outputs/
+uploads/
+reports/
+runs/
+
+# Training dataset
+dataset/images/**/*
+dataset/labels/**/*
+!dataset/images/**/.gitkeep
+!dataset/labels/**/.gitkeep
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# ZIP files
+*.zip
