@@ -7,38 +7,39 @@ env/
 # Python cache
 __pycache__/
 *.pyc
-*.pyo
 .pytest_cache/
 
-# Environment variables and secrets
+# Private credentials
 .env
 .env.*
 .streamlit/secrets.toml
 
+# Datasets
+dataset/images/
+dataset/labels/
+dataset_v2/images/
+dataset_v2/labels/
+*.cache
+
 # Model weights
 *.pt
-*.onnx
-*.pth
+!models/best.pt
 
 # Generated results
 outputs/
+outputs_shelf/
 uploads/
 reports/
+
+# Training checkpoints
 runs/
-
-# Training dataset
-dataset/images/**/*
-dataset/labels/**/*
-!dataset/images/**/.gitkeep
-!dataset/labels/**/.gitkeep
-
-# IDE settings
-.vscode/
-.idea/
-
-# Operating system files
-.DS_Store
-Thumbs.db
+training/runs/
 
 # ZIP files
 *.zip
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

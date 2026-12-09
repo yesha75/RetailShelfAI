@@ -1,0 +1,2 @@
+# Training and evaluation
+The included trained model is ready for inference; no retraining needed. To reproduce training, restore the prepared dataset_v2 images and labels from Colab, run `python training/validate_data.py` and `python training/train.py --device 0`. For the revised whole-shelf decision benchmark run `python training/evaluate.py --device 0 --imgsz 960`. See README for interpretation and limitations.

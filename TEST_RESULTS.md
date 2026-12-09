@@ -1,0 +1,2 @@
+# Whole-shelf edition verification
+9 automated tests passed: threshold boundaries, duplicate footprint union, no evidence, low confidence, conflicting boxes, alert with review, and API single/batch upload, retrieval, annotation and CSV using mocked detector outputs. These are controlled software tests, not actual model accuracy tests. Existing V2 real held-out detection results are retained. Actual YOLO inference and browser testing were not executed here. Revised whole-shelf evaluation remains to be run on the full dataset in Colab.
