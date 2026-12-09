@@ -1,0 +1,17 @@
+{
+  "train": {
+    "images": 966,
+    "stocked": 141122,
+    "empty": 5041
+  },
+  "val": {
+    "images": 205,
+    "stocked": 30565,
+    "empty": 1016
+  },
+  "test": {
+    "images": 206,
+    "stocked": 31117,
+    "empty": 1188
+  }
+}
