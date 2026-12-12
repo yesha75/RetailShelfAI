@@ -7,7 +7,10 @@ st.set_page_config(page_title='RetailShelfAI | Shelf Monitor',page_icon='🛒',l
 st.title('RetailShelfAI | Shelf Monitor')
 st.caption('Whole-shelf computer vision analysis and restocking alerts')
 with st.sidebar:
-    url=st.text_input('Backend URL','http://127.0.0.1:8000').rstrip('/')
+    url = st.text_input(
+    'Backend URL',
+    'https://retailshelfai.onrender.com'
+    ).rstrip('/')
     st.write('Detection mode: trained YOLO11n')
     try:
         res=requests.get(url+'/health',timeout=5); res.raise_for_status(); health=res.json()
