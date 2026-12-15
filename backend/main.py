@@ -1,4 +1,4 @@
-import csv, io, json, time, uuid
+﻿import csv, io, json, time, uuid
 from pathlib import Path
 import cv2
 import numpy as np
@@ -6,13 +6,13 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, Query
 from fastapi.responses import FileResponse, StreamingResponse
 from backend.detector import detect, ROOT
 from backend.rules import evaluate, STOCKED_CONF, EMPTY_CONF
-app=FastAPI(title='RetailShelfAI — Whole Shelf API',version='3.0.0')
+app=FastAPI(title='RetailShelfAI â€” Whole Shelf API',version='3.0.0')
 OUT=ROOT/'outputs_shelf'; OUT.mkdir(exist_ok=True)
 FIELDS=['id','filename','mode','stocked_count','empty_count','vacancy_pct','occupancy_pct','detected_coverage_pct','status','manual_review','review_reason','critical_warning','processing_ms']
 @app.get('/')
 def home(): return {'project':'RetailShelfAI','status':'active','analysis':'whole shelf'}
 @app.get('/health')
-def health(): return {'status':'healthy','model_available':(ROOT/'models/best.pt').exists(),'analysis':'whole shelf'}
+def health(): return {'status':'healthy','model_available':(ROOT/'models/best.onnx').exists(),'analysis':'whole shelf'}
 
 def process(file):
     start=time.perf_counter(); raw=file.file.read(10*1024*1024+1)
@@ -61,3 +61,4 @@ def export():
     for r in all_results():
         row={k:("'"+v if isinstance(v,str) and v.startswith(('=','+','-','@','\t','\r')) else v) for k,v in r.items()}; writer.writerow(row)
     return StreamingResponse(iter([stream.getvalue()]),media_type='text/csv',headers={'Content-Disposition':'attachment; filename=shelf_results.csv'})
+
