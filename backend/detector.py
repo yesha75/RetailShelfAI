@@ -1,76 +1,108 @@
 
+import os
+
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+
 from pathlib import Path
 from functools import lru_cache
-
-from ultralytics import YOLO
+from threading import Lock
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = ROOT / "models" / "best.pt"
+
+inference_lock = Lock()
 
 
 @lru_cache(maxsize=1)
 def load_model():
 
+    import torch
+
+    torch.set_num_threads(1)
+
+    from ultralytics import YOLO
+
     if not MODEL_PATH.exists():
         raise FileNotFoundError(
-            f"Trained model not found: {MODEL_PATH}"
+            f"Model not found: {MODEL_PATH}"
         )
 
-    return YOLO(str(MODEL_PATH))
+    print("Loading trained YOLO model", flush=True)
+
+    model = YOLO(str(MODEL_PATH))
+
+    print("YOLO model loaded successfully", flush=True)
+
+    return model
 
 
 def detect(image, confidence=0.15, **kwargs):
 
-    model = load_model()
+    import gc
 
     if isinstance(image, Path):
         image = str(image)
 
-    result = model.predict(
-        source=image,
-        imgsz=960,
-        conf=0.15,
-        iou=0.5,
-        max_det=1000,
-        verbose=False
-    )[0]
+    with inference_lock:
 
-    detections = []
+        model = load_model()
 
-    class_mapping = {
-        "stocked": "stocked",
-        "product": "stocked",
-        "facing_full": "stocked",
-        "empty": "empty",
-        "missing": "empty",
-        "empty_slot": "empty",
-        "occlusion": "occlusion"
-    }
+        print("Starting shelf inference", flush=True)
 
-    for box in result.boxes:
+        result = model.predict(
+            source=image,
+            imgsz=640,
+            conf=0.15,
+            iou=0.5,
+            max_det=1000,
+            device="cpu",
+            batch=1,
+            verbose=False
+        )[0]
 
-        class_id = int(box.cls.item())
-        score = float(box.conf.item())
+        detections = []
 
-        class_name = str(
-            result.names[class_id]
-        ).lower()
+        class_mapping = {
+            "stocked": "stocked",
+            "product": "stocked",
+            "facing_full": "stocked",
+            "empty": "empty",
+            "missing": "empty",
+            "empty_slot": "empty",
+            "occlusion": "occlusion"
+        }
 
-        label = class_mapping.get(class_name)
+        for box in result.boxes:
 
-        if label is None:
-            continue
+            class_id = int(box.cls.item())
+            score = float(box.conf.item())
 
-        coordinates = (
-            box.xyxy[0].cpu().tolist()
+            class_name = str(
+                result.names[class_id]
+            ).lower()
+
+            label = class_mapping.get(class_name)
+
+            if label is None:
+                continue
+
+            detections.append({
+                "label": label,
+                "confidence": round(score, 4),
+                "box": [
+                    float(v)
+                    for v in box.xyxy[0].cpu().tolist()
+                ]
+            })
+
+        del result
+        gc.collect()
+
+        print(
+            f"Inference complete: {len(detections)} detections",
+            flush=True
         )
 
-        detections.append({
-            "label": label,
-            "confidence": round(score, 4),
-            "box": [
-                float(v) for v in coordinates
-            ]
-        })
-
-    return detections
+        return detections
